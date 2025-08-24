@@ -1,0 +1,17 @@
+module github.com/samber/oops/loggers/zap
+
+go 1.21
+
+require (
+	github.com/samber/oops v1.19.0
+	go.uber.org/zap v1.27.0
+)
+
+require (
+	github.com/oklog/ulid/v2 v2.1.1 // indirect
+	github.com/samber/lo v1.51.0 // indirect
+	go.opentelemetry.io/otel v1.29.0 // indirect
+	go.opentelemetry.io/otel/trace v1.29.0 // indirect
+	go.uber.org/multierr v1.10.0 // indirect
+	golang.org/x/text v0.22.0 // indirect
+)
