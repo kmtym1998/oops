@@ -23,8 +23,19 @@ func main() {
         With("user_id", 123).
         Errorf("something went wrong")
 
-    // Use the OopsField function for structured logging
-    logger.Error("Operation failed", oopszap.OopsField("error", err))
+    // Use the OopsError function for structured logging
+    logger.Error("Operation failed", oopszap.OopsError("error", err))
+
+    // Override EncodeAttr for specific fields
+    oopszap.EncodeAttr = func(enc zapcore.ObjectEncoder, key string, value any) bool {
+        // Sensitive information redaction
+        if key == "password" || key == "email" {
+            enc.AddString(key, "<redacted>")
+            return true
+        }
+        // No replacement occurred
+        return false
+    }
 }
 ```
 

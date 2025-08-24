@@ -9,13 +9,15 @@ import (
 )
 
 var (
-	ReplaceAttr func(string) (bool, any) = nil // optional attribute replacer function
+	// EncodeAttr is an optional attribute encoder function
+	// It can be used to modify the attributes of the OopsError before logging.
+	// If EncodeAttr returns true, MarshalLogObject will skip encoding the attribute.
+	EncodeAttr func(enc zapcore.ObjectEncoder, key string, value any) bool = nil
 )
 
 // OopsObjectMarshaler wraps oops.OopsError to implement zapcore.ObjectMarshaler
 type OopsObjectMarshaler struct {
 	oops.OopsError
-	replaceAttr func(string) (bool, any) // optional attribute replacer function
 }
 
 // NewOopsObjectMarshaler creates a new OopsObjectMarshaler from an OopsError
@@ -35,9 +37,8 @@ func (o *OopsObjectMarshaler) MarshalLogObject(enc zapcore.ObjectEncoder) error 
 		}
 
 		// Handle custom attribute replacement
-		if o.replaceAttr != nil {
-			if shouldReplace, replaced := o.replaceAttr(k); shouldReplace {
-				enc.AddReflected(k, replaced)
+		if EncodeAttr != nil {
+			if ok := EncodeAttr(enc, k, v); ok {
 				continue
 			}
 		}
@@ -91,7 +92,8 @@ func (o *OopsObjectMarshaler) MarshalLogObject(enc zapcore.ObjectEncoder) error 
 	return nil
 }
 
-// OopsError creates zap.Fields
+// OopsError tries to convert error to oops.OopsError and returns a zap.Field.
+// If the error is not an OopsError, it returns a zap.Field with err.Error().
 func OopsError(key string, err error) zap.Field {
 	oe, ok := oops.AsOops(err)
 	if !ok {
